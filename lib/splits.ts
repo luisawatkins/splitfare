@@ -1,5 +1,3 @@
-import { SplitType } from "./validations/expense";
-
 export interface SplitResult {
   userId: string;
   amount: number;
@@ -33,6 +31,7 @@ export const validateExactSplit = (
   totalAmount: number,
   splits: { userId: string; amount: number }[]
 ): boolean => {
+  if (splits.some(({ amount }) => amount < 0)) return false;
   const sum = splits.reduce((acc, s) => acc + s.amount, 0);
   return Math.abs(sum - totalAmount) < 0.001;
 };
