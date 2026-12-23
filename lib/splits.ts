@@ -45,21 +45,11 @@ export const calculatePercentageSplit = (
     throw new Error("Percentages must sum to 100%");
   }
 
-  const results = splits.map((s) => ({
-    userId: s.userId,
-    amount: Math.floor(totalAmount * (s.percentage / 100) * 100) / 100,
-  }));
-
-  const distributed = results.reduce((acc, r) => acc + r.amount, 0);
-  let remainderCents = Math.round((totalAmount - distributed) * 100);
-
-  return results.map((r, index) => {
-    if (remainderCents > 0 && splits[index].percentage > 0) {
-      r.amount += 0.01;
-      remainderCents--;
-    }
-    return { userId: r.userId, amount: roundToTwo(r.amount) };
-  });
+  // Normalize accepted rounding differences before distributing cents.
+  return calculateSharesSplit(totalAmount, splits.map(({ userId, percentage }) => ({
+    userId,
+    shares: percentage,
+  })));
 };
 
 export const calculateSharesSplit = (
